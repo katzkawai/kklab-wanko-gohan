@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "wanko-gohan-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "database_id": "f352f449-3450-4e51-9ceb-fe637e770782",
       "migrations_dir": "migrations"
     }
   ],
