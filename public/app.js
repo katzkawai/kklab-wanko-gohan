@@ -357,10 +357,10 @@ function renderSlotCard(cardEl, tagEl, detailEl, record, isCurrent) {
   cardEl.classList.toggle('is-done', Boolean(record));
 
   if (record) {
-    tagEl.textContent = 'あげ済み ✓';
+    tagEl.textContent = '済 ✓';
     detailEl.textContent = `${formatHm(record.fedAt)} ・ ${record.feederName}`;
   } else {
-    tagEl.textContent = isCurrent ? 'いまここ' : 'まだ';
+    tagEl.textContent = isCurrent ? 'いま' : 'まだ';
     detailEl.textContent = 'まだ記録がありません';
   }
 }
