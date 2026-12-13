@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wanko-gohan",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-10",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wanko-gohan-db",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TIMEZONE_OFFSET_MINUTES": "540",
+    "MORNING_START_HOUR": "4",
+    "EVENING_START_HOUR": "15",
+    "DOUBLE_FEED_GUARD_MINUTES": "180"
+  }
+}

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#FAF6F0" />
+    <meta
+      name="description"
+      content="犬のごはんの二重給餌を防ぐ家族共有PWA。食器のそばのQRコードから直近の給餌時刻と担当者をすぐ確認できます。"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ごはんあげた？" />
+    <title>ごはんあげた？</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar no-print">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🐾</span>
+          <div>
+            <h1 class="brand-title" id="app-title">ごはんあげた？</h1>
+            <p class="brand-sub" id="checked-at-label">確認中...</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="refresh-btn"
+            aria-label="最新情報に更新"
+            title="最新情報に更新"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            id="open-qr-btn"
+            aria-label="食器用QRコードを表示"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6v-3" />
+            </svg>
+            <span>QRカード</span>
+          </button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="open-settings-btn"
+            aria-label="設定を開く"
+            title="設定"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="qr-source-banner" class="qr-banner hidden no-print" role="status">
+        <span>📍 食器のそばのQRコードから最新状態を表示中</span>
+      </div>
+
+      <div id="offline-banner" class="offline-banner hidden no-print" role="alert">
+        <span>⚠️ 通信できません。最新の給餌状況を確認できないため、二重給餌にご注意ください。</span>
+      </div>
+
+      <main class="main-content no-print" id="main-content">
+        <!-- Hero Status Card -->
+        <section class="hero-card state-loading" id="hero-card" aria-live="polite">
+          <div class="hero-badge-row">
+            <span class="slot-badge" id="current-slot-badge">読み込み中...</span>
+            <span class="stop-pill hidden" id="stop-pill">🛑 二重給餌ストップ</span>
+          </div>
+
+          <div class="hero-visual" id="hero-visual" aria-hidden="true"></div>
+
+          <h2 class="hero-headline" id="hero-headline">給餌状況を確認中...</h2>
+          <p class="hero-subtext" id="hero-subtext">サーバーから最新のきろくを取得しています</p>
+
+          <!-- Last feeding prominent highlight -->
+          <div class="last-feed-box hidden" id="last-feed-box">
+            <div class="last-feed-row">
+              <div class="last-feed-metric">
+                <span class="metric-label">直近の給餌時刻</span>
+                <strong class="metric-value" id="last-feed-time">--:--</strong>
+                <span class="metric-sub" id="last-feed-ago">--</span>
+              </div>
+              <div class="last-feed-divider" aria-hidden="true"></div>
+              <div class="last-feed-metric">
+                <span class="metric-label">担当者</span>
+                <strong class="metric-value" id="last-feed-feeder">--</strong>
+                <span class="metric-sub" id="last-feed-slot-label">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Family member picker -->
+          <div class="feeder-picker" id="feeder-picker">
+            <div class="feeder-picker-header">
+              <span class="picker-label">だれがあげる？</span>
+              <span class="picker-hint">選んだ名前をこのスマホに記憶します</span>
+            </div>
+            <div class="member-chips" id="member-chips" role="radiogroup" aria-label="担当者を選択"></div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="cta-area">
+            <button type="button" class="feed-cta" id="feed-btn" disabled>
+              <span class="feed-cta-emoji" aria-hidden="true">🍖</span>
+              <span id="feed-btn-label">読み込み中...</span>
+            </button>
+            <button type="button" class="undo-btn hidden" id="undo-latest-btn">
+              ↩ うっかり記録したのを取り消す
+            </button>
+          </div>
+        </section>
+
+        <!-- Today's Morning / Evening Slots -->
+        <section class="today-section" aria-label="きょうの給餌状況">
+          <div class="section-header">
+            <h3 class="section-title">きょうのごはん</h3>
+            <span class="section-date" id="today-date-label">--</span>
+          </div>
+          <div class="slot-grid">
+            <article class="slot-card" id="slot-card-morning">
+              <div class="slot-card-top">
+                <span class="slot-name">☀️ 朝ごはん</span>
+                <span class="slot-state-tag" id="morning-state-tag">まだ</span>
+              </div>
+              <p class="slot-detail" id="morning-detail">まだ記録がありません</p>
+            </article>
+
+            <article class="slot-card" id="slot-card-evening">
+              <div class="slot-card-top">
+                <span class="slot-name">🌙 夜ごはん</span>
+                <span class="slot-state-tag" id="evening-state-tag">まだ</span>
+              </div>
+              <p class="slot-detail" id="evening-detail">まだ記録がありません</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- Recent History -->
+        <section class="history-section" aria-label="最近の給餌履歴">
+          <div class="section-header">
+            <h3 class="section-title">直近のきろく</h3>
+            <span class="section-count" id="history-count"></span>
+          </div>
+          <ul class="history-list" id="history-list"></ul>
+          <p class="empty-history hidden" id="empty-history">
+            まだ給餌の記録がありません。「あげた！」を押すとここに履歴が残ります。
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Printable QR Card Modal -->
+    <div class="modal-backdrop hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+      <div class="modal-card">
+        <div class="modal-header no-print">
+          <h2 id="qr-modal-title">食器のそばに貼るQRカード</h2>
+          <button type="button" class="close-btn" data-close="qr-modal" aria-label="閉じる">✕</button>
+        </div>
+        <p class="modal-desc no-print">
+          印刷して食器のそばの壁やフード容器に貼っておくと、スマホ標準カメラで読み取るだけで直近の給餌時刻と担当者をすぐ確認できます。
+        </p>
+
+        <!-- This card is what prints cleanly -->
+        <div class="print-area">
+          <div class="qr-printable-card" id="qr-printable-card">
+            <div class="qr-card-badge">🐾 ごはん確認コード</div>
+            <h3 class="qr-card-title" id="qr-card-title">わんこのごはんあげた？</h3>
+            <p class="qr-card-sub">あげる前にカメラで読み取って確認！</p>
+            <div class="qr-svg-wrap" id="qr-svg-wrap">
+              <span class="qr-loading">QRコード生成中...</span>
+            </div>
+            <p class="qr-card-url" id="qr-card-url"></p>
+          </div>
+        </div>
+
+        <div class="modal-actions no-print">
+          <button type="button" class="primary-btn" id="print-qr-btn">🖨️ カードを印刷する</button>
+          <button type="button" class="secondary-btn" id="download-qr-btn">📥 画像(PNG)で保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Double Feed Confirmation Modal -->
+    <div class="modal-backdrop hidden no-print" id="double-feed-modal" role="dialog" aria-modal="true" aria-labelledby="double-feed-title">
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h2 id="double-feed-title">🛑 二重給餌の確認</h2>
+          <button type="button" class="close-btn" data-close="double-feed-modal" aria-label="閉じる">✕</button>
+        </div>
+        <p class="double-feed-message" id="double-feed-message"></p>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close="double-feed-modal">やめておく（安心）</button>
+          <button type="button" class="danger-btn" id="confirm-force-feed-btn">それでも記録する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop hidden no-print" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-modal-title">おうちの設定</h2>
+          <button type="button" class="close-btn" data-close="settings-modal" aria-label="閉じる">✕</button>
+        </div>
+        <form id="settings-form" class="settings-form">
+          <label class="field">
+            <span class="field-label">わんこの名前</span>
+            <input type="text" id="setting-dog-name" maxlength="20" required placeholder="例: むぎ" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">家族メンバー（カンマまたは改行区切り）</span>
+            <textarea id="setting-members" rows="3" required placeholder="パパ, ママ, わたし"></textarea>
+            <span class="field-help">最大10人まで登録できます。家族全員のスマホに反映されます。</span>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">朝の開始時刻</span>
+              <select id="setting-morning-hour"></select>
+            </label>
+            <label class="field">
+              <span class="field-label">夜の開始時刻</span>
+              <select id="setting-evening-hour"></select>
+            </label>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" data-close="settings-modal">キャンセル</button>
+            <button type="submit" class="primary-btn" id="save-settings-btn">保存する</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Optional Family Key Auth Modal -->
+    <div class="modal-backdrop hidden no-print" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+          <h2 id="auth-modal-title">🔐 家族の合言葉</h2>
+        </div>
+        <p class="modal-desc">このアプリは合言葉で保護されています。一度入力するとこのスマホに記憶されます。</p>
+        <form id="auth-form" class="settings-form">
+          <label class="field">
+            <span class="field-label">合言葉</span>
+            <input type="password" id="auth-key-input" required autocomplete="current-password" placeholder="合言葉を入力" />
+          </label>
+          <p class="error-text hidden" id="auth-error-text">合言葉が正しくありません</p>
+          <button type="submit" class="primary-btn">開く</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden no-print" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

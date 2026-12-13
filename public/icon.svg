@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FAF6F0"/>
+  <circle cx="256" cy="248" r="168" fill="#FEF3C7"/>
+  <!-- Ears -->
+  <path d="M150 156C116 108 92 146 108 210C118 240 144 244 162 224" fill="#C98A55"/>
+  <path d="M362 156C396 108 420 146 404 210C394 240 368 244 350 224" fill="#C98A55"/>
+  <!-- Head -->
+  <circle cx="256" cy="236" r="114" fill="#E6AE75"/>
+  <!-- Muzzle -->
+  <ellipse cx="256" cy="274" rx="64" ry="48" fill="#FFF7EB"/>
+  <!-- Eyes -->
+  <circle cx="212" cy="220" r="15" fill="#2B2118"/>
+  <circle cx="300" cy="220" r="15" fill="#2B2118"/>
+  <circle cx="217" cy="215" r="5" fill="#FFFFFF"/>
+  <circle cx="305" cy="215" r="5" fill="#FFFFFF"/>
+  <!-- Nose & smile -->
+  <ellipse cx="256" cy="256" rx="20" ry="15" fill="#2B2118"/>
+  <path d="M234 288C246 302 266 302 278 288" fill="none" stroke="#2B2118" stroke-width="11" stroke-linecap="round"/>
+  <!-- Bowl -->
+  <path d="M162 356H350L330 406H182L162 356Z" fill="#EA580C"/>
+  <ellipse cx="256" cy="356" rx="94" ry="16" fill="#FDBA74"/>
+</svg>
